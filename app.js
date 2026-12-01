@@ -143,11 +143,11 @@ function renderIncidents() {
     let buttons = "";
 
     if (item.status === "open") {
-      buttons += '<button class="btn btn-red btn-sm" onclick="blockIp('' + item.id + '')">Блок IP</button>';
-      buttons += '<button class="btn btn-blue btn-sm" onclick="closeIncident('' + item.id + '')">Закрыть</button>';
+      buttons += `<button class="btn btn-red btn-sm" onclick="blockIp('${item.id}')">Блок IP</button>`;
+      buttons += `<button class="btn btn-blue btn-sm" onclick="closeIncident('${item.id}')">Закрыть</button>`;
     } else if (item.status === "blocked") {
-      buttons += '<button class="btn btn-gray btn-sm" onclick="unblockIp('' + item.id + '')">Откат</button>';
-      buttons += '<button class="btn btn-blue btn-sm" onclick="closeIncident('' + item.id + '')">Закрыть</button>';
+      buttons += `<button class="btn btn-gray btn-sm" onclick="unblockIp('${item.id}')">Откат</button>`;
+      buttons += `<button class="btn btn-blue btn-sm" onclick="closeIncident('${item.id}')">Закрыть</button>`;
     } else {
       buttons = "—";
     }
@@ -234,13 +234,16 @@ function renderCve() {
   cveList.forEach(function (c) {
     const tr = document.createElement("tr");
     const isFixed = c.status === "fixed";
+    const actionBtn = isFixed
+      ? "Патч установлен"
+      : `<button class="btn btn-blue btn-sm" onclick="fixCve('${c.id}')">Исправить</button>`;
     tr.innerHTML =
       "<td><b>" + c.id + "</b></td>" +
       "<td>" + c.component + "</td>" +
       "<td>" + c.cvss + "</td>" +
       "<td>" + c.desc + "</td>" +
       '<td><span class="' + (isFixed ? "st-closed" : "st-open") + '">' + (isFixed ? "Исправлена" : "Активна") + "</span></td>" +
-      "<td>" + (isFixed ? "Патч установлен" : '<button class="btn btn-blue btn-sm" onclick="fixCve('' + c.id + '')">Исправить</button>') + "</td>";
+      "<td>" + actionBtn + "</td>";
     tbody.appendChild(tr);
   });
 }
