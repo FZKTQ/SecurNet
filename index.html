@@ -1,259 +1,165 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SecurNet — Инновационная система кибербезопасности (SOC)</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecurNet — Система мониторинга кибербезопасности</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/>
-          <path d="M9 12l2 2 4-4"/>
-        </svg>
-      </div>
-      <div>
-        <h1>SecurNet <span class="badge-version">v1.2.0</span></h1>
-        <p class="subtitle">Инновационная платформа кибербезопасности (SIEM / SOAR / UEBA)</p>
-      </div>
-    </div>
 
-    <div class="topbar-actions">
-      <div class="status-pill" id="systemStatus">
-        <span class="pulse-dot"></span>
-        <span>Мониторинг 24/7: Активен</span>
+  <header class="header">
+    <div class="header-inner">
+      <div>
+        <h1>SecurNet</h1>
+        <p>Прототип системы мониторинга информационной безопасности (v1.2)</p>
       </div>
-      <button class="btn btn-danger" id="btnSimulateAttack" type="button">Симуляция атаки</button>
-      <button class="btn btn-secondary" id="btnExportReport" type="button">Экспорт JSON</button>
+      <div class="status-box">Статус: Работает</div>
     </div>
   </header>
 
-  <nav class="nav-tabs" aria-label="Разделы консоли">
-    <button class="tab-btn active" data-tab="dashboard" type="button">Центр мониторинга (SOC)</button>
-    <button class="tab-btn" data-tab="vulnerabilities" type="button">Сканер уязвимостей (CVE)</button>
-    <button class="tab-btn" data-tab="architecture" type="button">Архитектура и модули</button>
+  <nav class="menu">
+    <div class="menu-inner">
+      <button class="menu-btn active" onclick="showTab('incidents', this)">Инциденты</button>
+      <button class="menu-btn" onclick="showTab('cve', this)">Уязвимости (CVE)</button>
+      <button class="menu-btn" onclick="showTab('about', this)">О системе</button>
+    </div>
   </nav>
 
-  <main class="container">
-    <!-- TAB 1: DASHBOARD -->
-    <section id="tab-dashboard" class="tab-content active">
-      <!-- KPI CARDS -->
-      <div class="kpi-grid">
-        <article class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">Поток событий (EPS)</span>
-            <span class="kpi-tag tag-ok">Норма &ge; 15 000</span>
-          </div>
-          <div class="kpi-value" id="kpiEps">18 420</div>
-          <div class="kpi-foot">Средняя задержка корреляции: <strong id="kpiLatency">1.32 с</strong></div>
-        </article>
+  <main class="main">
 
-        <article class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">Активные инциденты</span>
-            <span class="kpi-tag tag-warn" id="kpiCritBadge">2 критических</span>
-          </div>
-          <div class="kpi-value" id="kpiActiveIncidents">5</div>
-          <div class="kpi-foot">Требуют реакции SOC / SOAR</div>
-        </article>
-
-        <article class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">Заблокированные IP</span>
-            <span class="kpi-tag tag-info">SOAR Firewall</span>
-          </div>
-          <div class="kpi-value" id="kpiBlockedIps">14</div>
-          <div class="kpi-foot">Поддерживается авто-откат правил</div>
-        </article>
-
-        <article class="kpi-card">
-          <div class="kpi-header">
-            <span class="kpi-label">Точность ML / UEBA</span>
-            <span class="kpi-tag tag-ok">FP &lt; 5 %</span>
-          </div>
-          <div class="kpi-value" id="kpiAccuracy">96.2 %</div>
-          <div class="kpi-foot">Ложные срабатывания: <strong>3.8 %</strong></div>
-        </article>
+    <!-- Вкладка 1: Инциденты -->
+    <section id="tab-incidents" class="tab active">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-title">Всего инцидентов</div>
+          <div class="stat-num" id="stat-total">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title">Открытые угрозы</div>
+          <div class="stat-num red" id="stat-open">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title">Заблокировано IP</div>
+          <div class="stat-num blue" id="stat-blocked">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title">Обработка событий</div>
+          <div class="stat-num green" id="stat-eps">18 400 EPS</div>
+        </div>
       </div>
 
-      <!-- CHART + LIVE LOG -->
-      <div class="split-grid">
-        <section class="panel">
-          <div class="panel-header">
-            <div>
-              <h2>Телеметрия сетевого трафика и аномалий</h2>
-              <p class="panel-sub">Поток событий Apache Kafka (синий) и выявленные аномалии UEBA (красный)</p>
-            </div>
-            <div class="legend">
-              <span><i class="dot dot-blue"></i>События (EPS)</span>
-              <span><i class="dot dot-red"></i>Аномалии</span>
-            </div>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="telemetryChart" width="760" height="240"></canvas>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-header">
-            <div>
-              <h2>Журнал аудита и SOAR</h2>
-              <p class="panel-sub">Оперативные действия системы и операторов</p>
-            </div>
-            <button class="btn-link" id="btnClearLog" type="button">Очистить</button>
-          </div>
-          <ul class="audit-log" id="auditLog"></ul>
-        </section>
-      </div>
-
-      <!-- INCIDENTS TABLE -->
-      <section class="panel">
-        <div class="panel-header wrap">
-          <div>
-            <h2>Карточки инцидентов информационной безопасности</h2>
-            <p class="panel-sub">Управление инцидентами и запуск сценариев реагирования SOAR</p>
-          </div>
-          <div class="filters">
-            <input type="search" id="searchInput" class="input" placeholder="Поиск по IP, хосту или типу..." />
-            <select id="severityFilter" class="select" aria-label="Фильтр критичности">
-              <option value="all">Вся критичность</option>
-              <option value="critical">Критический</option>
-              <option value="high">Высокий</option>
-              <option value="medium">Средний</option>
-              <option value="low">Низкий</option>
-            </select>
-            <select id="statusFilter" class="select" aria-label="Фильтр статуса">
+      <div class="card">
+        <div class="card-top">
+          <h2>Список инцидентов безопасности</h2>
+          <div class="controls">
+            <input type="text" id="search" placeholder="Поиск по IP или угрозе..." oninput="renderIncidents()">
+            <select id="filter-status" onchange="renderIncidents()">
               <option value="all">Все статусы</option>
               <option value="open">Открыт</option>
-              <option value="mitigated">Заблокирован (SOAR)</option>
+              <option value="blocked">IP заблокирован</option>
               <option value="closed">Закрыт</option>
             </select>
+            <button class="btn btn-red" onclick="addTestIncident()">+ Тест атаки</button>
+            <button class="btn btn-gray" onclick="exportJson()">Скачать JSON</button>
           </div>
         </div>
 
-        <div class="table-responsive">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Время</th>
-                <th>Тип угрозы / Правило</th>
-                <th>Источник (IP)</th>
-                <th>Целевой узел</th>
-                <th>Критичность</th>
-                <th>Статус</th>
-                <th>Действия SOAR</th>
-              </tr>
-            </thead>
-            <tbody id="incidentsBody"></tbody>
-          </table>
-        </div>
-      </section>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Время</th>
+              <th>Тип угрозы</th>
+              <th>IP источника</th>
+              <th>Узел</th>
+              <th>Уровень</th>
+              <th>Статус</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody id="incidents-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Журнал действий оператора</h2>
+        <ul id="log-list" class="log-list"></ul>
+      </div>
     </section>
 
-    <!-- TAB 2: VULNERABILITIES -->
-    <section id="tab-vulnerabilities" class="tab-content">
-      <section class="panel">
-        <div class="panel-header wrap">
-          <div>
-            <h2>Сканер уязвимостей и контроль зависимостей (SCA / CVE)</h2>
-            <p class="panel-sub">Выявленные уязвимости на узлах сети и в программных компонентах</p>
-          </div>
-          <button class="btn btn-primary" id="btnRescanCve" type="button">Запустить повторное сканирование</button>
+    <!-- Вкладка 2: Уязвимости CVE -->
+    <section id="tab-cve" class="tab">
+      <div class="card">
+        <div class="card-top">
+          <h2>Проверка уязвимостей (CVE)</h2>
+          <button class="btn btn-blue" onclick="rescanCve()">Обновить проверку</button>
         </div>
 
-        <div class="table-responsive">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>CVE ID</th>
-                <th>Компонент / Узел</th>
-                <th>CVSS v3</th>
-                <th>Описание проблемы</th>
-                <th>Статус</th>
-                <th>Устранение</th>
-              </tr>
-            </thead>
-            <tbody id="cveBody"></tbody>
-          </table>
-        </div>
-      </section>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Код CVE</th>
+              <th>Компонент / сервер</th>
+              <th>Оценка CVSS</th>
+              <th>Описание</th>
+              <th>Статус</th>
+              <th>Действие</th>
+            </tr>
+          </thead>
+          <tbody id="cve-tbody"></tbody>
+        </table>
+      </div>
     </section>
 
-    <!-- TAB 3: ARCHITECTURE -->
-    <section id="tab-architecture" class="tab-content">
-      <section class="panel">
-        <div class="panel-header">
-          <div>
-            <h2>Микросервисная архитектура ИС «SecurNet»</h2>
-            <p class="panel-sub">Текущий статус подсистем, контура сопровождения CI/CD и резервного копирования</p>
+    <!-- Вкладка 3: О системе -->
+    <section id="tab-about" class="tab">
+      <div class="card">
+        <h2>Архитектура и модули ИС «SecurNet»</h2>
+        <p class="about-text">
+          Информационная система «SecurNet» предназначена для сбора событий безопасности,
+          выявления аномалий в сети, контроля уязвимостей (CVE) и реагирования на инциденты (SOAR).
+        </p>
+
+        <div class="modules-grid">
+          <div class="module-box">
+            <h3>1. Сбор данных</h3>
+            <p>Сенсоры сетевого трафика (NetFlow, IDS) и агенты серверов (Syslog, EDR).</p>
+            <span class="ok-text">Статус: активен</span>
+          </div>
+          <div class="module-box">
+            <h3>2. Шина событий</h3>
+            <p>Прием и нормализация логов через Apache Kafka и Logstash.</p>
+            <span class="ok-text">Статус: активен</span>
+          </div>
+          <div class="module-box">
+            <h3>3. Анализ и ML (UEBA)</h3>
+            <p>Поиск угроз по сигнатурам и выявление аномальной активности.</p>
+            <span class="ok-text">Правила: v1.2.4</span>
+          </div>
+          <div class="module-box">
+            <h3>4. Хранилище БД</h3>
+            <p>ClickHouse для потока событий и PostgreSQL для карточек инцидентов.</p>
+            <span class="ok-text">Бэкапы: настроены</span>
+          </div>
+          <div class="module-box">
+            <h3>5. Реагирование (SOAR)</h3>
+            <p>Блокировка подозрительных IP на межсетевом экране и откат правил.</p>
+            <span class="ok-text">Статус: активен</span>
+          </div>
+          <div class="module-box">
+            <h3>6. Сопровождение</h3>
+            <p>Контроль версий Git / GitHub, документация в репозитории и тесты.</p>
+            <span class="ok-text">Репозиторий: FZKTQ/SecurNet</span>
           </div>
         </div>
-
-        <div class="arch-grid">
-          <div class="arch-card">
-            <div class="arch-badge">Слой сбора</div>
-            <h3>Сенсоры трафика и EDR-агенты</h3>
-            <p>Сбор NetFlow, DPI, Syslog и Windows Event Log с 50+ корпоративных узлов. Шифрование канала по TLS 1.3.</p>
-            <div class="arch-meta">Состояние: <span class="text-ok">Работает (54/54 узла)</span></div>
-          </div>
-
-          <div class="arch-card">
-            <div class="arch-badge">Шина данных</div>
-            <h3>Apache Kafka + Logstash</h3>
-            <p>Буферизация и нормализация событий в реальном времени с гарантией доставки при пиках до 20 000 EPS.</p>
-            <div class="arch-meta">Состояние: <span class="text-ok">Потери 0 %</span></div>
-          </div>
-
-          <div class="arch-card">
-            <div class="arch-badge">Аналитика</div>
-            <h3>Модуль корреляции и ML (UEBA)</h3>
-            <p>Сигнатурный и поведенческий анализ аномалий с канареечным обновлением правил и порогом FP &le; 5 %.</p>
-            <div class="arch-meta">Версия правил: <span class="text-info">ruleset-v1.2.4</span></div>
-          </div>
-
-          <div class="arch-card">
-            <div class="arch-badge">Хранение</div>
-            <h3>ClickHouse + PostgreSQL</h3>
-            <p>Колоночное хранение потока телеметрии и реляционная БД инцидентов и ролевой модели RBAC с DR-бэкапами.</p>
-            <div class="arch-meta">Последний DR-тест: <span class="text-ok">Успешно (4 мин 10 с)</span></div>
-          </div>
-
-          <div class="arch-card">
-            <div class="arch-badge">Реагирование</div>
-            <h3>Модуль автоматизации SOAR</h3>
-            <p>Выполнение плейбуков блокировки IP на межсетевом экране, изоляции хостов и оповещения SOC в Telegram/Email.</p>
-            <div class="arch-meta">Авто-откат: <span class="text-ok">Включен</span></div>
-          </div>
-
-          <div class="arch-card">
-            <div class="arch-badge">Сопровождение</div>
-            <h3>DevSecOps и Docs-as-Code</h3>
-            <p>Контроль версий в Git/GitHub, автоматические проверки линтерами, Pytest/Go test и SCA-сканирование Trivy.</p>
-            <div class="arch-meta">Покрытие тестами: <span class="text-ok">82 %</span></div>
-          </div>
-        </div>
-      </section>
+      </div>
     </section>
+
   </main>
 
-  <!-- MODAL FOR INCIDENT DETAILS -->
-  <div class="modal-backdrop" id="incidentModal" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header">
-        <h3 id="modalTitle">Карточка инцидента</h3>
-        <button class="modal-close" id="btnCloseModal" type="button" aria-label="Закрыть">&times;</button>
-      </div>
-      <div class="modal-body" id="modalBody"></div>
-      <div class="modal-footer" id="modalFooter"></div>
-    </div>
-  </div>
-
   <footer class="footer">
-    <p>ИС «SecurNet» &bull; Учебная практика ПМ.06 «Сопровождение информационных систем» &bull; СПб ГБПОУ «Колледж метростроя» &bull; 2026</p>
+    Учебная практика ПМ.06 «Сопровождение информационных систем» | Николаев Е.М., гр. 1-48 | Колледж метростроя, 2026
   </footer>
 
   <script src="app.js"></script>
